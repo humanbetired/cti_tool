@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CTI Vulnerability Intelligence</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="shell">
+
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-brand">
+                <h1>CTI Platform</h1>
+                <p>Vulnerability Intelligence</p>
+            </div>
+            <a class="nav-item active" onclick="showSection('overview', this)">
+                <span class="nav-dot"></span> Overview
+            </a>
+            <a class="nav-item" onclick="showSection('cves', this)">
+                <span class="nav-dot"></span> CVE Table
+            </a>
+            <a class="nav-item" onclick="showSection('narrative', this)">
+                <span class="nav-dot"></span> AI Narrative
+            </a>
+            <a class="nav-item" onclick="showSection('reports', this)">
+                <span class="nav-dot"></span> Reports & Playbooks
+            </a>
+            <div class="sidebar-footer">
+                Source: CISA KEV Feed<br>
+                <span id="footer-date"></span>
+            </div>
+        </nav>
+
+        <!-- Main -->
+        <main class="main">
+
+            <!-- Pipeline status bar -->
+            <div class="pipeline-bar" id="pipeline-bar">
+                <div class="spinner" id="pipeline-spinner"></div>
+                <div class="dot-done" id="pipeline-dot-done" style="display:none"></div>
+                <div class="dot-error" id="pipeline-dot-error" style="display:none"></div>
+                <div class="pipeline-text" id="pipeline-text">Initializing pipeline...</div>
+                <button class="btn btn-sm" id="btn-sync" onclick="triggerPipeline()" style="display:none">Sync
+                    Now</button>
+            </div>
+
+            <!-- Overview -->
+            <div id="section-overview">
+                <div class="page-header">
+                    <div>
+                        <h2>Overview</h2>
+                        <p>Known Exploited Vulnerabilities — scored and classified</p>
+                    </div>
+                </div>
+                <div class="metrics">
+                    <div class="metric m-total">
+                        <div class="metric-label">Total CVE</div>
+                        <div class="metric-value" id="m-total">--</div>
+                    </div>
+                    <div class="metric m-critical">
+                        <div class="metric-label">Critical</div>
+                        <div class="metric-value" id="m-critical">--</div>
+                    </div>
+                    <div class="metric m-high">
+                        <div class="metric-label">High</div>
+                        <div class="metric-value" id="m-high">--</div>
+                    </div>
+                    <div class="metric m-medium">
+                        <div class="metric-label">Medium</div>
+                        <div class="metric-value" id="m-medium">--</div>
+                    </div>
+                    <div class="metric m-low">
+                        <div class="metric-label">Low</div>
+                        <div class="metric-value" id="m-low">--</div>
+                    </div>
+                    <div class="metric m-ransom">
+                        <div class="metric-label">Ransomware</div>
+                        <div class="metric-value" id="m-ransom">--</div>
+                    </div>
+                    <div class="metric m-overdue">
+                        <div class="metric-label">Overdue</div>
+                        <div class="metric-value" id="m-overdue">--</div>
+                    </div>
+                </div>
+                <div class="charts">
+                    <div class="chart-card">
+                        <div class="chart-title">Priority distribution</div>
+                        <div class="chart-wrap"><canvas id="chart-tier"></canvas></div>
+                    </div>
+                    <div class="chart-card wide">
+                        <div class="chart-title">CVE trend by month</div>
+                        <div class="chart-wrap"><canvas id="chart-trend"></canvas></div>
+                    </div>
+                    <div class="chart-card wide">
+                        <div class="chart-title">Top 10 vendors by CVE count</div>
+                        <div class="chart-wrap" style="height:200px"><canvas id="chart-vendors"></canvas></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CVE Table -->
+            <div id="section-cves" style="display:none">
+                <div class="page-header">
+                    <div>
+                        <h2>CVE Table</h2>
+                        <p>All scored vulnerabilities, sorted by urgency</p>
+                    </div>
+                </div>
+                <div class="table-card">
+                    <div class="table-header">
+                        <h3>Vulnerabilities</h3>
+                        <input class="search-box" id="search-input" placeholder="Search CVE, vendor, product..."
+                            oninput="renderTable()">
+                    </div>
+                    <div class="filter-row">
+                        <button class="filter-btn f-all" onclick="setFilter('ALL',this)">All</button>
+                        <button class="filter-btn f-critical" onclick="setFilter('CRITICAL',this)">Critical</button>
+                        <button class="filter-btn f-high" onclick="setFilter('HIGH',this)">High</button>
+                        <button class="filter-btn f-medium" onclick="setFilter('MEDIUM',this)">Medium</button>
+                        <button class="filter-btn f-low" onclick="setFilter('LOW',this)">Low</button>
+                        <button class="filter-btn f-ransomware" onclick="setFilter('RANSOMWARE',this)">Ransomware
+                            only</button>
+                    </div>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>CVE ID</th>
+                                    <th>Vendor</th>
+                                    <th>Product</th>
+                                    <th>Urgency</th>
+                                    <th>Tier</th>
+                                    <th>Due Date</th>
+                                    <th>Ransomware</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cve-tbody">
+                                <tr>
+                                    <td colspan="7" class="loading-row">Waiting for pipeline...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="table-footer" id="table-footer">--</div>
+                </div>
+            </div>
+
+            <!-- AI Narrative -->
+            <div id="section-narrative" style="display:none">
+                <div class="page-header">
+                    <div>
+                        <h2>AI Threat Narrative</h2>
+                        <p>Executive intelligence narrative generated by Claude AI</p>
+                    </div>
+                </div>
+                <div class="report-card" style="max-width:100%">
+                    <div class="report-card-title">Threat Intelligence Narrative</div>
+                    <div class="status-msg" id="narrative-status"></div>
+                    <div class="report-card-actions">
+                        <button class="btn btn-primary" onclick="loadNarrative()">Generate Narrative</button>
+                    </div>
+                    <div id="narrative-content"
+                        style="margin-top:16px;font-size:13px;line-height:1.8;color:var(--text);white-space:pre-wrap;font-family:'JetBrains Mono',monospace;background:var(--surface2);padding:20px;border-radius:8px;display:none">
+                    </div>
+                    <div id="narrative-date" style="margin-top:8px;font-size:11px;color:var(--muted)"></div>
+                </div>
+            </div>
+
+            <!-- Reports & Playbooks -->
+            <div id="section-reports" style="display:none">
+                <div class="page-header">
+                    <div>
+                        <h2>Reports & Playbooks</h2>
+                        <p>Generate and download intelligence outputs</p>
+                    </div>
+                </div>
+                <div class="report-grid">
+                    <div class="report-card">
+                        <div class="report-card-title">Intelligence Report — PDF</div>
+                        <div class="report-card-desc">Full vulnerability intelligence report with executive summary, top
+                            CVE table, and tier breakdown.</div>
+                        <div class="status-msg" id="pdf-status"></div>
+                        <div class="report-card-actions">
+                            <button class="btn btn-primary" id="btn-gen-pdf" onclick="generateFile('pdf')">
+                                <div class="btn-spinner" id="spin-pdf"></div>Generate PDF
+                            </button>
+                            <button class="btn" id="btn-preview-pdf" style="display:none"
+                                onclick="previewPDF()">Preview</button>
+                            <a class="btn" id="btn-dl-pdf" style="display:none">Download</a>
+                        </div>
+                    </div>
+                    <div class="report-card">
+                        <div class="report-card-title">Intelligence Report — DOCX</div>
+                        <div class="report-card-desc">Same report content in Word format. Download directly to edit or
+                            share.</div>
+                        <div class="status-msg" id="docx-status"></div>
+                        <div class="report-card-actions">
+                            <button class="btn btn-primary" id="btn-gen-docx" onclick="generateFile('docx')">
+                                <div class="btn-spinner" id="spin-docx"></div>Generate DOCX
+                            </button>
+                            <a class="btn" id="btn-dl-docx" style="display:none">Download</a>
+                        </div>
+                    </div>
+                    <div class="report-card">
+                        <div class="report-card-title">Response Playbook — Markdown</div>
+                        <div class="report-card-desc">Tiered response playbooks with SLA, steps, escalation matrix, and
+                            CVE lists.</div>
+                        <div class="status-msg" id="playbook-status"></div>
+                        <div class="report-card-actions">
+                            <button class="btn btn-primary" id="btn-gen-playbook" onclick="generateFile('playbook')">
+                                <div class="btn-spinner" id="spin-playbook"></div>Generate Playbook
+                            </button>
+                            <button class="btn" id="btn-preview-playbook" style="display:none"
+                                onclick="previewPlaybook()">Preview</button>
+                            <a class="btn" id="btn-dl-playbook" style="display:none">Download</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modal-overlay" onclick="closeModalOutside(event)">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title" id="modal-title">Preview</span>
+                <button class="modal-close" onclick="closeModal()">x</button>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+            <div class="modal-footer" id="modal-footer"></div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+
+</html>

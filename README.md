@@ -19,7 +19,7 @@ This project implements an end-to-end CTI pipeline, including data collection, p
 cti_platform/
 ├── database.py
 ├── main.py
-├── requirements.txt
+├── requirements.txt      
 ├── collectors/
 │   ├── __init__.py
 │   └── cisa_kev_collector.py
@@ -27,7 +27,12 @@ cti_platform/
 │   ├── __init__.py
 │   └── processor.py
 └── outputs/
-    ├── dashboard.py
+    ├── dashboard.py          
+    ├── static/              
+    │   └── style.css          
+    │   └── app.js             
+    ├── templates/              
+    │   └── index.html          
     ├── report/
     │   ├── __init__.py
     │   ├── builder.py
