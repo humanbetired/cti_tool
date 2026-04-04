@@ -141,3 +141,8 @@ The platform assigns an urgency score to each vulnerability to support prioritiz
 Saya Sendiri
 
 ---
+
+## Look at this
+<p align="center"> <img src="https://github.com/user-attachments/assets/edcab1ac-9cba-449d-a3ba-23c71d3e4c1e" alt="Dashboard Overview" width="90%" /> </p> <p align="center"> <img src="https://github.com/user-attachments/assets/686643a6-15b3-455a-bf72-8ae2f1e89c57" alt="CVE Table View" width="90%" /> </p> <p align="center"> <img src="https://github.com/user-attachments/assets/94630a41-2ac0-4e09-83b2-9a0b70478b1a" alt="Filter Interaction" width="90%" /> </p> <p align="center"> <img src="https://github.com/user-attachments/assets/bbda0f0b-5d53-4a1d-88db-8a46f3dcedbd" alt="Scoring Visualization" width="90%" /> </p> <p align="center"> <img src="https://github.com/user-attachments/assets/94e2ae01-9736-4d42-b067-3557fdcf1258" alt="Ransomware Indicator View" width="90%" /> </p>
+
+---
