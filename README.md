@@ -143,35 +143,23 @@ Saya Sendiri
 ---
 
 ## Look at this
-## Dashboard & Intelligence
 
-### AI Narrative
-![AI Narrative](assets/AI_Narrative.png)
+##  Dashboard & Intelligence
 
-### CVE Overview
-![CVE Overview](assets/overview_cve.png)
+| AI Narrative | CVE Overview | CVE Table |
+|--------------|-------------|-----------|
+| ![](assets/AI_Narrative.png) | ![](assets/overview_cve.png) | ![](assets/cve_table.png) |
 
-### CVE Table
-![CVE Table](assets/cve_table.png)
+##  Alerts & Automation
 
----
-
-## Alerts & Automation
-
-### n8n Automation Alert
-![n8n Automation](assets/n8n_automation_alert.png)
-
-### Threat News
-![Threat News](assets/threat_news.png)
-
----
+| n8n Automation | Threat News |
+|----------------|-------------|
+| ![](assets/n8n_automation_alert.png) | ![](assets/threat_news.png) |
 
 ## Reporting & Playbook
 
-### PDF Report
-![PDF Report](assets/pdf_report.png)
-
-### Playbook
-![Playbook](assets/playbook.png)
+| PDF Report | Playbook |
+|------------|----------|
+| ![](assets/pdf_report.png) | ![](assets/playbook.png) |
 
 ---
