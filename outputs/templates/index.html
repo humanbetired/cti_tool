@@ -27,6 +27,9 @@
             <a class="nav-item" onclick="showSection('narrative', this)">
                 <span class="nav-dot"></span> AI Narrative
             </a>
+            <a class="nav-item" onclick="showSection('rss', this)">
+                <span class="nav-dot"></span> Threat News
+            </a>
             <a class="nav-item" onclick="showSection('reports', this)">
                 <span class="nav-dot"></span> Reports & Playbooks
             </a>
@@ -55,6 +58,10 @@
                     <div>
                         <h2>Overview</h2>
                         <p>Known Exploited Vulnerabilities — scored and classified</p>
+                    </div>
+                    <div style="display:flex;gap:8px;align-items:center">
+                        <div class="status-msg" id="sheets-status"></div>
+                        <button class="btn" onclick="syncSheets()">Sync to Sheets</button>
                     </div>
                 </div>
                 <div class="metrics">
@@ -169,6 +176,27 @@
                     </div>
                     <div id="narrative-date" style="margin-top:8px;font-size:11px;color:var(--muted)"></div>
                 </div>
+            </div>
+
+            <!-- Threat News -->
+            <div id="section-rss" style="display:none">
+                <div class="page-header">
+                    <div>
+                        <h2>Threat News</h2>
+                        <p>Latest RSS</p>
+                    </div>
+                </div>
+            
+                <div class="filter-row" style="margin-bottom:16px;padding:0">
+                    <button class="filter-btn f-all active" onclick="setRssFilter('ALL',this)">All</button>
+                    <button class="filter-btn" onclick="setRssFilter('The Hacker News',this)">The Hacker News</button>
+                    <button class="filter-btn" onclick="setRssFilter('CISA Alerts',this)">CISA Alerts</button>
+                    <button class="filter-btn" onclick="setRssFilter('Dark Reading',this)">Dark Reading</button>
+                    <button class="filter-btn" onclick="setRssFilter('Krebs on Security',this)">Krebs on Security</button>
+                    <button class="filter-btn" onclick="setRssFilter('Bleeping Computer',this)">Bleeping Computer</button>
+                </div>
+            
+                <div id="rss-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px"></div>
             </div>
 
             <!-- Reports & Playbooks -->

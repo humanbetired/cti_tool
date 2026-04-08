@@ -10,11 +10,12 @@ let allData = [];
 // ── Sections ────────────────────────────────────────────────────────────────
 
 function showSection(name, el) {
-  ['overview','cves','narrative','reports'].forEach(s => {
+  ['overview','cves','narrative','rss','reports'].forEach(s => {
     document.getElementById('section-' + s).style.display = s === name ? '' : 'none';
   });
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   if (el) el.classList.add('active');
+  if (name === 'rss') loadRss();
 }
 
 // ── Pipeline ────────────────────────────────────────────────────────────────
@@ -319,6 +320,84 @@ async function loadNarrative() {
     content.style.display = '';
     date.textContent      = 'Generated: ' + data.generated_at;
   } catch (e) {
+    status.textContent = 'Error: ' + e.message;
+    status.className   = 'status-msg status-err';
+  }
+}
+
+// ── RSS Feed ─────────────────────────────────────────────────────────────────
+
+let currentRssFilter = 'ALL';
+
+async function loadRss() {
+  const url  = `/api/rss?source=${encodeURIComponent(currentRssFilter)}`;
+  const grid = document.getElementById('rss-grid');
+  grid.innerHTML = '<p style="color:var(--muted);font-size:13px">Loading...</p>';
+
+  try {
+    const data = await fetch(url).then(r => r.json());
+    if (!data.length) {
+      grid.innerHTML = '<p style="color:var(--muted);font-size:13px">No articles found.</p>';
+      return;
+    }
+
+    grid.innerHTML = data.map(a => {
+      const sourceColor = {
+        'The Hacker News':   'var(--critical)',
+        'CISA Alerts':       'var(--medium)',
+        'Dark Reading':      'var(--high)',
+        'Krebs on Security': 'var(--ransom)',
+        'Bleeping Computer': 'var(--low)'
+      }[a.source] || 'var(--accent)';
+
+      const summary = a.summary
+        ? a.summary.replace(/<[^>]*>/g, '').slice(0, 120) + '...'
+        : 'No summary available.';
+
+      return `
+        <div class="report-card" style="gap:8px">
+          <div style="font-size:10px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:${sourceColor}">
+            ${a.source}
+          </div>
+          <div style="font-size:13px;font-weight:600;line-height:1.4;color:var(--text)">
+            ${a.title}
+          </div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.6;flex:1">
+            ${summary}
+          </div>
+          <div style="margin-top:auto;padding-top:8px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:11px;color:var(--muted)">${a.published ? a.published.slice(0,16) : '--'}</span>
+            <a href="${a.link}" target="_blank" class="btn btn-sm">Read →</a>
+          </div>
+        </div>`;
+    }).join('');
+
+  } catch(e) {
+    grid.innerHTML = `<p style="color:var(--critical);font-size:13px">Error: ${e.message}</p>`;
+  }
+}
+
+function setRssFilter(source, btn) {
+  currentRssFilter = source;
+  document.querySelectorAll('#section-rss .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  loadRss();
+}
+
+// ── Google Sheets ─────────────────────────────────────────────────────────
+
+async function syncSheets() {
+  const status = document.getElementById('sheets-status');
+  status.textContent = 'Syncing...';
+  status.className   = 'status-msg';
+
+  try {
+    const res  = await fetch('/api/sync-sheets', { method: 'POST' });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    status.textContent = 'Synced to Google Sheets!';
+    status.className   = 'status-msg status-ok';
+  } catch(e) {
     status.textContent = 'Error: ' + e.message;
     status.className   = 'status-msg status-err';
   }

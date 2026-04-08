@@ -66,6 +66,15 @@ def run_pipeline():
         import processor
         processor.process()
 
+        pipeline_status["step"] = "Collecting threat news feeds..."
+        sys.path.insert(0, COLLECTORS_DIR)
+        import rss_collector
+        rss_collector.collect()
+
+        pipeline_status["step"] = "Syncing to Google Sheets..."
+        sheets_exporter = load_module("sheets_exporter", os.path.join(OUTPUTS_DIR, "sheets_exporter.py"))
+        sheets_exporter.sync()
+
         pipeline_status["step"] = "Done"
         pipeline_status["done"]    = True
         pipeline_status["running"] = False
@@ -221,6 +230,29 @@ def api_snapshot_save():
     with open(SNAPSHOT_FILE, "w") as f:
         json.dump(data, f)
     return jsonify({"message": "Snapshot saved"})
+
+@app.route("/api/rss")
+def api_rss():
+    source = request.args.get("source", "ALL")
+    base_query = """
+        SELECT source, title, link, summary, published, collected_at
+        FROM rss_feed
+    """
+    params = []
+    if source != "ALL":
+        base_query += " WHERE source = ?"
+        params.append(source)
+    base_query += " ORDER BY collected_at DESC LIMIT 60"
+    return jsonify(query(base_query, params))
+
+@app.route("/api/sync-sheets", methods=["POST"])
+def api_sync_sheets():
+    try:
+        sheets_exporter = load_module("sheets_exporter", os.path.join(OUTPUTS_DIR, "sheets_exporter.py"))
+        sheets_exporter.sync()
+        return jsonify({"message": "Synced successfully"})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
 
 @app.route("/api/narrative")
 def api_narrative():
